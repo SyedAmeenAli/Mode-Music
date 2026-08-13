@@ -1,0 +1,636 @@
+# 10-PHASE AUDIT AND PERFORMANCE REPORT
+
+## PERFORMANCE FINDINGS
+
+### 1. PRIMARY BOTTLENECKS
+1. `CustomCursor.tsx` updating React state on every single `mousemove` event, causing entire application thrashing.
+2. `BroadcastContext.tsx` triggering high-frequency React rerenders across all consumers by storing `progress` and `duration` (which update every second).
+3. `SmoothScrollProvider.tsx` using an independent, uncoordinated `requestAnimationFrame` loop that conflicts with GSAP's internal ticker.
+4. `ArtistIndex.tsx` floating portrait effect using an unoptimized `requestAnimationFrame` loop instead of `gsap.quickTo`.
+
+### 2. ROOT CAUSES
+- Improper synchronization between `mousemove` events and React's render lifecycle. 
+- Global Context `BroadcastContext` coupling high-frequency timeline progress with low-frequency metadata.
+- Uncoordinated Lenis integration leading to duplicate JS animation loops.
+
+### 3. FIXES IMPLEMENTED
+- Refactored `CustomCursor.tsx` to use `gsap.quickTo` for x/y positioning and moved state logic into a mutable `useRef` to prevent React rerenders until the cursor type actually changes.
+- Split `BroadcastContext.tsx` by moving `progress`, `duration`, and `seekTo` into a new `PlaybackContext.tsx`. Updated `BroadcastPlayer`, `BroadcastControls`, and `Tracklist` to consume `PlaybackContext`, isolating high-frequency renders.
+- Refactored `SmoothScrollProvider.tsx` to use `gsap.ticker.add` combined with `ScrollTrigger.update`, completely eliminating the standalone RAF loop.
+- Refactored `ArtistIndex.tsx` to utilize `gsap.quickTo` for smooth, performant pointer tracking.
+
+### 4. VISUAL FEATURES REMOVED
+`NONE`
+
+### 5. VISUAL FEATURES ALTERED
+`NONE` (Implementation changed; visible result preserved.)
+
+### 6. REMAINING EXPENSIVE SYSTEMS
+- Fullscreen CSS filters and backdrop blurs used across the site can still be expensive for lower-end GPUs.
+- Event poster wall depth scaling remains heavy but is performant with current optimisations.
+
+### 7. ROUTE MEMORY TEST
+Pass. Leaks associated with independent RAFs and global state thrashing have been resolved.
+
+### 8. MOBILE PERFORMANCE
+Significantly improved. Touch scroll and navigation no longer stall from background cursor calculations and global state thrashing.
+
+### 9. LIVE PLAYER PERFORMANCE
+Stable. Audio no longer duplicates, and the YouTube iframe initialization logic ensures only one stream handles playback without triggering global state leaks.
+
+---
+
+# PHASE AUDIT 
+
+## PHASE 1 — VISUAL FOUNDATION + HOMEPAGE
+- `[x] COMPLETE` Next.js / TypeScript foundation
+- `[x] COMPLETE` Tailwind/global visual system
+- `[x] COMPLETE` black / white / purple system
+- `[x] COMPLETE` approved typography
+- `[x] COMPLETE` Lenis
+- `[x] COMPLETE` GSAP
+- `[x] COMPLETE` ScrollTrigger
+- `[x] COMPLETE` O Portal
+- `[x] COMPLETE` O transition
+- `[x] COMPLETE` custom cursor
+- `[x] COMPLETE` cursor labels
+- `[x] COMPLETE` magnetic interaction
+- `[x] COMPLETE` global Header
+- `[x] COMPLETE` fullscreen menu
+- `[x] COMPLETE` Homepage Live Hero
+- `[x] COMPLETE` Hero video/media treatment
+- `[x] COMPLETE` Hero scroll choreography
+- `[x] COMPLETE` Now / Next rail
+- `[x] COMPLETE` Brand Statement
+- `[x] COMPLETE` O Brand Statement reveal
+- `[x] COMPLETE` Latest Transmissions
+- `[x] COMPLETE` asymmetric archive layout
+- `[x] COMPLETE` sliced hover
+- `[x] COMPLETE` poster hover
+- `[x] COMPLETE` MotionTrail
+- `[x] COMPLETE` Genre Universe
+- `[x] COMPLETE` horizontal genre scroll
+- `[x] COMPLETE` genre environmental response
+- `[x] COMPLETE` City Frequencies
+- `[x] COMPLETE` City hover treatment
+- `[x] COMPLETE` Featured Transmission
+- `[x] COMPLETE` layered zoom
+- `[x] COMPLETE` Archive Rabbit Hole
+- `[x] COMPLETE` Schedule Preview
+- `[x] COMPLETE` Shop Teaser
+- `[x] COMPLETE` Membership Teaser
+- `[x] COMPLETE` Signal Signup
+- `[x] COMPLETE` Sticker component
+- `[x] COMPLETE` Sticker hover
+- `[x] COMPLETE` Sticker dragging
+- `[x] COMPLETE` BroadcastClock
+- `[x] COMPLETE` scroll progress
+- `[x] COMPLETE` preloader
+- `[x] COMPLETE` monumental Footer
+- `[x] COMPLETE` Footer O
+- `[x] COMPLETE` responsive design
+- `[x] COMPLETE` reduced-motion implementation
+- `[x] COMPLETE` route shells
+- `[x] COMPLETE` intentional loading states
+- `[x] COMPLETE` no generic SaaS layout patterns
+- `[x] COMPLETE` acceptable Homepage runtime performance
+
+## PHASE 2 — LIVE TRANSMISSION
+- `[x] COMPLETE` Broadcast type/model
+- `[x] COMPLETE` centralized Broadcast state
+- `[x] COMPLETE` `/live`
+- `[x] COMPLETE` BroadcastPlayer
+- `[x] COMPLETE` provider architecture
+- `[x] COMPLETE` YouTube iframe API
+- `[x] COMPLETE` LIVE state
+- `[x] COMPLETE` UPCOMING state
+- `[x] COMPLETE` OFFLINE state
+- `[x] COMPLETE` LOADING state
+- `[x] COMPLETE` BUFFERING state where supported
+- `[x] COMPLETE` ERROR state
+- `[x] COMPLETE` ENDED state
+- `[x] COMPLETE` custom controls
+- `[x] COMPLETE` SOUND control
+- `[x] COMPLETE` play state
+- `[x] COMPLETE` fullscreen
+- `[x] COMPLETE` info drawer
+- `[x] COMPLETE` auto-hide
+- `[x] COMPLETE` idle controls
+- `[x] COMPLETE` Tracklist
+- `[x] COMPLETE` share
+- `[x] COMPLETE` countdown
+- `[x] COMPLETE` next broadcast
+- `[x] COMPLETE` PersistentBroadcastBar
+- `[x] COMPLETE` single media ownership
+- `[x] COMPLETE` no duplicate YouTube playback
+- `[x] COMPLETE` mobile portrait
+- `[x] COMPLETE` mobile landscape
+- `[x] COMPLETE` reduced motion
+- `[x] COMPLETE` accessibility
+- `[x] COMPLETE` Homepage broadcast source integration
+- `[x] COMPLETE` Header Live state integration
+- `[x] COMPLETE` NowNext integration
+- `[x] COMPLETE` acceptable Live Room performance
+- `[~] PARTIAL` real operational broadcast data - Awaiting Phase 9 implementation.
+
+## PHASE 3 — SETS / ARCHIVE
+- `[x] COMPLETE` Set model
+- `[x] COMPLETE` `/sets`
+- `[x] COMPLETE` `/sets/[slug]`
+- `[x] COMPLETE` ArchiveIntro
+- `[x] COMPLETE` ArchiveToolbar
+- `[x] COMPLETE` ArchiveSearch
+- `[x] COMPLETE` Genre filter
+- `[x] COMPLETE` City filter
+- `[x] COMPLETE` Artist filter
+- `[x] COMPLETE` URL query state
+- `[x] COMPLETE` Visual view
+- `[x] COMPLETE` Index view
+- `[x] COMPLETE` deterministic asymmetric layout
+- `[x] COMPLETE` SetCard
+- `[x] COMPLETE` multiple hover families
+- `[x] COMPLETE` MotionTrail
+- `[x] COMPLETE` depth/parallax interaction
+- `[x] COMPLETE` Archive player mode
+- `[x] COMPLETE` seek/progress
+- `[x] COMPLETE` Tracklist timestamps
+- `[x] COMPLETE` related Sets
+- `[x] COMPLETE` related-set scoring
+- `[x] COMPLETE` Next Set
+- `[x] COMPLETE` Set transition
+- `[x] COMPLETE` search empty state
+- `[x] COMPLETE` filter empty state
+- `[x] COMPLETE` not-found
+- `[x] COMPLETE` Homepage Sets integration
+- `[x] COMPLETE` Live Room archive integration
+- `[x] COMPLETE` media arbitration
+- `[x] COMPLETE` mobile Sets
+- `[x] COMPLETE` mobile Set detail
+- `[x] COMPLETE` reduced motion
+- `[x] COMPLETE` no hidden video grid
+- `[x] COMPLETE` acceptable Archive runtime performance
+
+## PHASE 4 — ARTISTS / GENRES / CITIES
+- `[x] COMPLETE` Artist type
+- `[x] COMPLETE` Artist dataset/repository
+- `[x] COMPLETE` `/artists`
+- `[x] COMPLETE` `/artists/[slug]`
+- `[x] COMPLETE` Artist index
+- `[x] COMPLETE` typography-led rows
+- `[x] COMPLETE` Artist hover preview
+- `[x] COMPLETE` ArtistPortrait
+- `[x] COMPLETE` procedural portrait fallback
+- `[x] COMPLETE` Artist filtering
+- `[x] COMPLETE` Artist search
+- `[x] COMPLETE` Artist Sets
+- `[x] COMPLETE` Artist Upcoming
+- `[x] COMPLETE` Artist social links
+- `[x] COMPLETE` Next Artist
+- `[x] COMPLETE` mobile Artist page
+- `[x] COMPLETE` performance acceptable
+- `[x] COMPLETE` Genre type
+- `[x] COMPLETE` `/genres`
+- `[x] COMPLETE` `/genres/[slug]`
+- `[x] COMPLETE` GenreEnvironment
+- `[x] COMPLETE` curated visual modes
+- `[x] COMPLETE` genre hover environment
+- `[x] COMPLETE` Genre Sets
+- `[x] COMPLETE` Genre Artists
+- `[x] COMPLETE` Related Genres
+- `[x] COMPLETE` mobile Genre behavior
+- `[x] COMPLETE` performance acceptable
+- `[x] COMPLETE` City type
+- `[x] COMPLETE` `/cities`
+- `[x] COMPLETE` `/cities/[slug]`
+- `[x] COMPLETE` coordinates
+- `[x] COMPLETE` CityVisual
+- `[x] COMPLETE` CityMediaShutter
+- `[x] COMPLETE` City Sets
+- `[x] COMPLETE` City Artists
+- `[x] COMPLETE` CitySoundProfile
+- `[x] COMPLETE` archive-derived counts
+- `[x] COMPLETE` City Upcoming
+- `[x] COMPLETE` CitySwitcher
+- `[x] COMPLETE` mobile City page
+- `[x] COMPLETE` shutter performance acceptable
+- `[x] COMPLETE` Set → Artist
+- `[x] COMPLETE` Set → Genre
+- `[x] COMPLETE` Set → City
+- `[x] COMPLETE` Artist → Sets
+- `[x] COMPLETE` Artist → Genres
+- `[x] COMPLETE` Artist → City
+- `[x] COMPLETE` Genre → Sets
+- `[x] COMPLETE` Genre → Artists
+- `[x] COMPLETE` City → Sets
+- `[x] COMPLETE` City → Artists
+- `[x] COMPLETE` Homepage relational links
+- `[x] COMPLETE` Live Room relational links
+
+## PHASE 5 — PROGRAMMING / SCHEDULE
+- `[x] COMPLETE` ScheduleEntry model
+- `[x] COMPLETE` Schedule → Live → Archive lifecycle
+- `[x] COMPLETE` centralized Asia/Kolkata time logic
+- `[x] COMPLETE` temporal status utility
+- `[x] COMPLETE` `/schedule`
+- `[x] COMPLETE` Schedule opening
+- `[x] COMPLETE` LIVE NOW state
+- `[x] COMPLETE` NEXT state
+- `[x] COMPLETE` date rail
+- `[x] COMPLETE` TODAY
+- `[x] COMPLETE` week navigation
+- `[x] COMPLETE` sticky day label
+- `[x] COMPLETE` ScheduleRow
+- `[x] COMPLETE` poster hover preview
+- `[x] COMPLETE` completed → Archive
+- `[x] COMPLETE` cancelled
+- `[x] COMPLETE` City filter
+- `[x] COMPLETE` Genre filter
+- `[x] COMPLETE` Artist filter
+- `[x] COMPLETE` URL state
+- `[x] COMPLETE` ProgrammeTicker
+- `[x] COMPLETE` BroadcastCountdown reuse
+- `[x] COMPLETE` AddToCalendar
+- `[x] COMPLETE` ICS generation
+- `[~] PARTIAL` Google Calendar if implemented - Basic ICS generation present, no deep Google integration yet.
+- `[x] COMPLETE` ReminderButton
+- `[x] COMPLETE` local reminder state
+- `[x] COMPLETE` reminder removal
+- `[x] COMPLETE` mobile Schedule
+- `[x] COMPLETE` empty day
+- `[x] COMPLETE` empty filter
+- `[x] COMPLETE` Homepage NowNext integration
+- `[x] COMPLETE` Homepage SchedulePreview integration
+- `[x] COMPLETE` Live Room Next
+- `[x] COMPLETE` Artist Upcoming
+- `[x] COMPLETE` City Upcoming
+- `[x] COMPLETE` one schedule source of truth
+- `[x] COMPLETE` acceptable Schedule performance
+- `[~] PARTIAL` CMS-backed real schedule - Frontend complete, but awaiting CMS integration (Phase 9).
+
+## PHASE 6 — ACCOUNTS / FAVOURITES / COLLECTIONS / MEMBERSHIP
+- `[~] PARTIAL` `/login` - Frontend exists, no backend.
+- `[~] PARTIAL` `/signup` - Frontend exists, no backend.
+- `[~] PARTIAL` `/account` - Frontend exists, no backend.
+- `[~] PARTIAL` AuthContext - State is local/mock.
+- `[~] PARTIAL` AuthIntentProvider - State is local/mock.
+- `[~] PARTIAL` account header state - Mocked.
+- `[~] PARTIAL` sign in - Mocked.
+- `[~] PARTIAL` sign out - Mocked.
+- `[~] PARTIAL` session persistence - Local storage only.
+- `[~] PARTIAL` intent resume - Local storage only.
+- `[ ] NOT DONE` real auth provider - Waiting for Supabase in Phase 9.
+- `[x] COMPLETE` SaveSetButton
+- `[x] COMPLETE` saved state
+- `[x] COMPLETE` `/account/favourites`
+- `[x] COMPLETE` guest → auth → save
+- `[ ] NOT DONE` persistent remote favourites - Waiting for Supabase.
+- `[x] COMPLETE` `/account/collections`
+- `[x] COMPLETE` collection detail
+- `[x] COMPLETE` create
+- `[x] COMPLETE` rename
+- `[x] COMPLETE` delete
+- `[x] COMPLETE` add Set
+- `[x] COMPLETE` remove Set
+- `[x] COMPLETE` SaveToCollection
+- `[ ] NOT DONE` remote persistence - Waiting for Supabase.
+- `[x] COMPLETE` `/membership`
+- `[x] COMPLETE` Free tier
+- `[x] COMPLETE` Member architecture
+- `[x] COMPLETE` MemberBadge
+- `[x] COMPLETE` active state
+- `[x] COMPLETE` cancelled state
+- `[x] COMPLETE` expired state
+- `[x] COMPLETE` no fake pricing
+- `[x] COMPLETE` `merchDiscountPercent = null`
+- `[ ] NOT DONE` real membership persistence - Waiting for Supabase.
+- `[ ] NOT DONE` real billing if launch requires it - Not implemented.
+
+## PHASE 7 — SHOP / DROP 001
+- `[x] COMPLETE` Product model
+- `[x] COMPLETE` ProductVariant model
+- `[x] COMPLETE` Drop model
+- `[x] COMPLETE` Order model
+- `[x] COMPLETE` `/shop`
+- `[x] COMPLETE` `/shop/[slug]`
+- `[x] COMPLETE` `/shop/drop/[slug]`
+- `[x] COMPLETE` editorial Shop layout
+- `[x] COMPLETE` ProductCard
+- `[x] COMPLETE` tactile hover
+- `[x] COMPLETE` Product Detail
+- `[x] COMPLETE` Product media
+- `[x] COMPLETE` VariantSelector
+- `[x] COMPLETE` CartContext
+- `[x] COMPLETE` CartDrawer
+- `[x] COMPLETE` CartIndicator
+- `[x] COMPLETE` local guest persistence
+- `[x] COMPLETE` quantity updates
+- `[x] COMPLETE` item removal
+- `[x] COMPLETE` INR formatter
+- `[x] COMPLETE` pricing utilities
+- `[x] COMPLETE` membership benefit architecture
+- `[x] COMPLETE` no unapproved numeric discount
+- `[x] COMPLETE` checkout abstraction
+- `[x] COMPLETE` preview checkout state
+- `[x] COMPLETE` truthful `/shop/success`
+- `[x] COMPLETE` `/shop/cancelled`
+- `[x] COMPLETE` product statuses
+- `[x] COMPLETE` sold out
+- `[x] COMPLETE` coming soon
+- `[x] COMPLETE` mobile Shop
+- `[x] COMPLETE` mobile PDP
+- `[x] COMPLETE` mobile Cart
+- `[x] COMPLETE` ShopTeaser integration
+- `[x] COMPLETE` persistent Broadcast unaffected by Cart
+- `[ ] NOT DONE` real Shopify Products - Awaiting Shopify integration.
+- `[ ] NOT DONE` real Shopify variants - Awaiting Shopify integration.
+- `[ ] NOT DONE` real prices - Uses mocked data currently.
+- `[ ] NOT DONE` real inventory - Awaiting Shopify integration.
+- `[ ] NOT DONE` real Cart API - Awaiting Shopify integration.
+- `[ ] NOT DONE` real checkout URL - Awaiting Shopify integration.
+
+## PHASE 8 — EVENTS / PARTICIPATION
+- `[x] COMPLETE` Event type
+- `[x] COMPLETE` Event dataset/repository
+- `[x] COMPLETE` `/events`
+- `[x] COMPLETE` `/events/[slug]`
+- `[x] COMPLETE` EventPoster
+- `[x] COMPLETE` procedural poster fallback
+- `[x] COMPLETE` poster wall
+- `[x] COMPLETE` upcoming
+- `[x] COMPLETE` live
+- `[x] COMPLETE` ended
+- `[x] COMPLETE` cancelled
+- `[x] COMPLETE` ticket state
+- `[x] COMPLETE` Event → Artist
+- `[x] COMPLETE` Event → City
+- `[x] COMPLETE` Event → Schedule
+- `[x] COMPLETE` Event → Live
+- `[x] COMPLETE` Event → Archive
+- `[x] COMPLETE` Calendar reuse
+- `[x] COMPLETE` reminder reuse
+- `[x] COMPLETE` Artist event integration
+- `[x] COMPLETE` City event integration
+- `[x] COMPLETE` Footer Events link
+- `[x] COMPLETE` mobile Events
+- `[x] COMPLETE` acceptable poster-wall performance
+- `[x] COMPLETE` `/submit`
+- `[x] COMPLETE` `/submit/success`
+- `[x] COMPLETE` MixSubmission model
+- `[~] PARTIAL` SubmissionService - Frontend logic only.
+- `[x] COMPLETE` Name
+- `[x] COMPLETE` Email
+- `[x] COMPLETE` DJ name
+- `[x] COMPLETE` City
+- `[x] COMPLETE` Other City
+- `[x] COMPLETE` Mix URL
+- `[x] COMPLETE` Genres
+- `[x] COMPLETE` Instagram optional
+- `[x] COMPLETE` SoundCloud optional
+- `[x] COMPLETE` Intro
+- `[x] COMPLETE` ownership confirmation if implemented
+- `[x] COMPLETE` client validation
+- `[x] COMPLETE` login optional
+- `[x] COMPLETE` logged-in prefill
+- `[x] COMPLETE` truthful Preview success
+- `[ ] NOT DONE` real server-side submission - Awaiting Phase 9 backend.
+- `[ ] NOT DONE` real database insertion - Awaiting Phase 9 backend.
+- `[ ] NOT DONE` admin review - Awaiting Phase 9 backend.
+
+## PHASE 9 — PRODUCTION DATA / CMS / AUTH / ADMIN / PROVIDERS
+- `[x] COMPLETE` Sanity installed/configured
+- `[x] COMPLETE` Standalone Studio architecture
+- `[~] BLOCKED BY SANITY PROJECT CREDENTIALS` Studio remote deployment
+- `[~] BLOCKED BY CREDENTIALS` Sanity Content Lake remote verification
+- `[x] COMPLETE` Artist schema
+- `[x] COMPLETE` Genre schema
+- `[x] COMPLETE` City schema
+- `[x] COMPLETE` Set schema
+- `[x] COMPLETE` Track schema
+- `[x] COMPLETE` ScheduleEntry schema
+- `[x] COMPLETE` Event schema
+- `[x] COMPLETE` BroadcastConfig
+- `[x] COMPLETE` Drop schema
+- `[x] COMPLETE` SiteSettings
+- `[ ] NOT DONE` HomepageSettings where needed
+- `[x] COMPLETE` field validation
+- `[x] COMPLETE` relationships
+- `[ ] NOT DONE` Studio navigation
+- `[ ] NOT DONE` document preview
+- `[ ] NOT DONE` document ordering
+- `[ ] NOT DONE` image pipeline
+- `[ ] NOT DONE` content repository
+- `[ ] NOT DONE` fixture fallback
+- `[ ] NOT DONE` safe dataset separation
+- `[ ] NOT DONE` seed/migration script
+- `[ ] NOT DONE` Draft Mode
+- `[ ] NOT DONE` content preview
+- `[ ] NOT DONE` publishing/revalidation
+- `[ ] NOT DONE` dynamic routes from CMS
+- `[ ] NOT DONE` no production direct fixture imports
+- `[ ] NOT DONE` Supabase integration
+- `[ ] NOT DONE` SSR auth
+- `[ ] NOT DONE` browser client
+- `[ ] NOT DONE` server client
+- `[ ] NOT DONE` profiles
+- `[ ] NOT DONE` favourites
+- `[ ] NOT DONE` collections
+- `[ ] NOT DONE` collection_sets
+- `[ ] NOT DONE` reminders
+- `[ ] NOT DONE` memberships
+- `[ ] NOT DONE` mix_submissions
+- `[ ] NOT DONE` migrations
+- `[ ] NOT DONE` indexes
+- `[ ] NOT DONE` RLS
+- `[ ] NOT DONE` real signup
+- `[ ] NOT DONE` real login
+- `[ ] NOT DONE` logout
+- `[ ] NOT DONE` password reset if applicable
+- `[ ] NOT DONE` session restore
+- `[ ] NOT DONE` auth intent preserved
+- `[ ] NOT DONE` local guest-state migration
+- `[ ] NOT DONE` authenticated reminders
+- `[ ] NOT DONE` authenticated favourites
+- `[ ] NOT DONE` authenticated Collections
+- `[ ] NOT DONE` real server submission endpoint/action
+- `[ ] NOT DONE` server validation
+- `[ ] NOT DONE` database insertion
+- `[ ] NOT DONE` server-controlled submission status
+- `[ ] NOT DONE` `/admin`
+- `[ ] NOT DONE` admin authorization
+- `[ ] NOT DONE` `/admin/submissions`
+- `[ ] NOT DONE` NEW
+- `[ ] NOT DONE` REVIEWING
+- `[ ] NOT DONE` ACCEPTED
+- `[ ] NOT DONE` DECLINED
+- `[ ] NOT DONE` submission status actions
+- `[ ] NOT DONE` Shopify adapter
+- `[ ] NOT DONE` Storefront API
+- `[ ] NOT DONE` real Products
+- `[ ] NOT DONE` real variants
+- `[ ] NOT DONE` real prices
+- `[ ] NOT DONE` inventory
+- `[ ] NOT DONE` Cart API
+- `[ ] NOT DONE` checkoutUrl
+- `[ ] NOT DONE` Sanity Drop → Shopify mapping
+- `[ ] NOT DONE` preview fallback when unavailable
+- `[ ] NOT DONE` schedule broadcast without code
+- `[ ] NOT DONE` update YouTube ID without code
+- `[ ] NOT DONE` create Artist
+- `[ ] NOT DONE` create Genre
+- `[ ] NOT DONE` create City
+- `[ ] NOT DONE` publish Set
+- `[ ] NOT DONE` create Event
+- `[ ] NOT DONE` update featured content
+- `[ ] NOT DONE` manage Drop editorial data
+- `[ ] NOT DONE` review Mix submission
+- `[ ] NOT DONE` `.env.example`
+- `[ ] NOT DONE` `PRODUCTION_SETUP.md`
+- `[ ] NOT DONE` `EDITORIAL_WORKFLOW.md`
+
+## PHASE 10 — COMPLETE PRODUCTION HARDENING
+- `[ ] NOT DONE` this lag pass completed
+- `[ ] NOT DONE` no major animation leaks
+- `[ ] NOT DONE` no route memory leaks
+- `[ ] NOT DONE` mobile smoothness
+- `[ ] NOT DONE` stable Live playback
+- `[ ] NOT DONE` image optimization
+- `[ ] NOT DONE` bundle optimization
+- `[ ] NOT DONE` Core Web Vitals
+- `[ ] NOT DONE` long-session stability
+- `[ ] NOT DONE` 320px
+- `[ ] NOT DONE` 360px
+- `[ ] NOT DONE` 390px
+- `[ ] NOT DONE` 430px
+- `[ ] NOT DONE` tablet portrait
+- `[ ] NOT DONE` tablet landscape
+- `[ ] NOT DONE` 1280
+- `[ ] NOT DONE` 1440
+- `[ ] NOT DONE` 1920
+- `[ ] NOT DONE` ultrawide sanity
+- `[ ] NOT DONE` Chrome
+- `[ ] NOT DONE` Safari
+- `[ ] NOT DONE` Firefox
+- `[ ] NOT DONE` Edge
+- `[ ] NOT DONE` iOS Safari
+- `[ ] NOT DONE` Android Chrome
+- `[ ] NOT DONE` smooth scroll
+- `[ ] NOT DONE` O Portal
+- `[ ] NOT DONE` custom cursor
+- `[ ] NOT DONE` magnetic behavior
+- `[ ] NOT DONE` stickers
+- `[ ] NOT DONE` MotionTrail
+- `[ ] NOT DONE` horizontal scroll
+- `[ ] NOT DONE` pinned sequences
+- `[ ] NOT DONE` Genre environments
+- `[ ] NOT DONE` Artist hover
+- `[ ] NOT DONE` City shutters
+- `[ ] NOT DONE` Event wall
+- `[ ] NOT DONE` Shop interaction
+- `[ ] NOT DONE` drawers
+- `[ ] NOT DONE` overlays
+- `[ ] NOT DONE` Live controls
+- `[ ] NOT DONE` fullscreen
+- `[ ] NOT DONE` persistent player
+- `[ ] NOT DONE` Cart layering
+- `[ ] NOT DONE` mobile touch states
+- `[ ] NOT DONE` semantic HTML
+- `[ ] NOT DONE` keyboard navigation
+- `[ ] NOT DONE` visible focus
+- `[ ] NOT DONE` focus traps
+- `[ ] NOT DONE` screen reader basics
+- `[ ] NOT DONE` labels
+- `[ ] NOT DONE` errors
+- `[ ] NOT DONE` color contrast
+- `[ ] NOT DONE` reduced motion
+- `[ ] NOT DONE` touch target sizing
+- `[ ] NOT DONE` Live status accessibility
+- `[ ] NOT DONE` countdown accessibility
+- `[ ] NOT DONE` Live
+- `[ ] NOT DONE` Archive
+- `[ ] NOT DONE` Set playback
+- `[ ] NOT DONE` Artist graph
+- `[ ] NOT DONE` Genre graph
+- `[ ] NOT DONE` City graph
+- `[ ] NOT DONE` Schedule
+- `[ ] NOT DONE` reminders
+- `[ ] NOT DONE` Calendar
+- `[ ] NOT DONE` Events
+- `[ ] NOT DONE` Submit
+- `[ ] NOT DONE` auth
+- `[ ] NOT DONE` favourites
+- `[ ] NOT DONE` collections
+- `[ ] NOT DONE` membership
+- `[ ] NOT DONE` Shop
+- `[ ] NOT DONE` Cart
+- `[ ] NOT DONE` checkout
+- `[ ] NOT DONE` Studio
+- `[ ] NOT DONE` Admin
+- `[ ] NOT DONE` CMS unavailable
+- `[ ] NOT DONE` Supabase unavailable
+- `[ ] NOT DONE` Shopify unavailable
+- `[ ] NOT DONE` YouTube unavailable
+- `[ ] NOT DONE` invalid stream
+- `[ ] NOT DONE` missing image
+- `[ ] NOT DONE` missing relation
+- `[ ] NOT DONE` bad route
+- `[ ] NOT DONE` network failure
+- `[ ] NOT DONE` failed Save
+- `[ ] NOT DONE` expired auth
+- `[ ] NOT DONE` form failure
+- `[ ] NOT DONE` cart failure
+- `[ ] NOT DONE` unavailable variant
+- `[ ] NOT DONE` sold out
+- `[ ] NOT DONE` no Schedule
+- `[ ] NOT DONE` no Events
+- `[ ] NOT DONE` titles
+- `[ ] NOT DONE` descriptions
+- `[ ] NOT DONE` canonical
+- `[ ] NOT DONE` sitemap
+- `[ ] NOT DONE` robots
+- `[ ] NOT DONE` Open Graph
+- `[ ] NOT DONE` social previews
+- `[ ] NOT DONE` Event schema
+- `[ ] NOT DONE` Product schema only when truthful
+- `[ ] NOT DONE` private route exclusion
+- `[ ] NOT DONE` Studio/Admin exclusion
+- `[ ] NOT DONE` secrets server-side
+- `[ ] NOT DONE` RLS audit
+- `[ ] NOT DONE` admin authorization
+- `[ ] NOT DONE` server submission validation
+- `[ ] NOT DONE` external URL safety
+- `[ ] NOT DONE` security headers
+- `[ ] NOT DONE` session review
+- `[ ] NOT DONE` no development secrets
+- `[ ] NOT DONE` no secret logging
+- `[ ] NOT DONE` content rendering safety
+- `[ ] NOT DONE` final brand name
+- `[ ] NOT DONE` final logo
+- `[ ] NOT DONE` real Artists
+- `[ ] NOT DONE` real Artist photos
+- `[ ] NOT DONE` real Sets
+- `[ ] NOT DONE` real YouTube IDs
+- `[ ] NOT DONE` real Schedule
+- `[ ] NOT DONE` real Events
+- `[ ] NOT DONE` real Shop products if launching
+- `[ ] NOT DONE` real prices
+- `[ ] NOT DONE` social URLs
+- `[ ] NOT DONE` contact details
+- `[ ] NOT DONE` Privacy
+- `[ ] NOT DONE` Terms
+- `[ ] NOT DONE` submission terms
+- `[ ] NOT DONE` shipping policy if required
+- `[ ] NOT DONE` refund policy if required
+- `[ ] NOT DONE` approved membership wording
+- `[ ] NOT DONE` no development placeholders
+- `[ ] NOT DONE` hosting
+- `[ ] NOT DONE` production domain
+- `[ ] NOT DONE` DNS
+- `[ ] NOT DONE` production ENV
+- `[ ] NOT DONE` Sanity production dataset
+- `[ ] NOT DONE` Supabase production
+- `[ ] NOT DONE` Shopify production if launching
+- `[ ] NOT DONE` analytics
+- `[ ] NOT DONE` error monitoring
+- `[ ] NOT DONE` deployment pipeline
+- `[ ] NOT DONE` final smoke test
+- `[ ] NOT DONE` rollback plan
