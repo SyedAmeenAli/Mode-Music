@@ -5,6 +5,7 @@ import { useAuthIntent } from '@/lib/auth/AuthIntentProvider';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/components/navigation/CustomCursor';
 import Link from 'next/link';
+import SignalField from '@/components/motion/SignalField';
 
 export default function MembershipPage() {
   const { user, updateUser } = useAuth();
@@ -86,8 +87,8 @@ export default function MembershipPage() {
             ) : null}
           </div>
 
-          {/* Member Tier */}
-          <div className="flex-1 border border-brand-purple p-8 md:p-12 flex flex-col relative overflow-hidden group">
+          {/* Member Tier — concentrated signal field, purple energy builds on interaction */}
+          <SignalField as="div" strength={1} className="flex-1 border border-brand-purple p-8 md:p-12 flex flex-col relative overflow-hidden group">
             {/* Background Graphic */}
             <div className="absolute inset-0 bg-brand-purple/5 pointer-events-none group-hover:bg-brand-purple/10 transition-colors" />
             <div className="absolute top-0 right-0 w-32 h-32 bg-brand-purple/20 blur-[100px] pointer-events-none" />
@@ -135,8 +136,8 @@ export default function MembershipPage() {
                 </button>
               )}
             </div>
-          </div>
-          
+          </SignalField>
+
         </div>
       </div>
     </main>

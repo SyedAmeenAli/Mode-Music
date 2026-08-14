@@ -55,6 +55,12 @@ export default function SubmitMixClient({ genres, cities }: Props) {
     if (parent) {
       gsap.to(parent.querySelector('.focus-line'), { scaleX: 1, duration: 0.4, ease: 'power2.out' });
       gsap.to(parent.querySelector('.helper-text'), { opacity: 1, y: 0, duration: 0.3 });
+      // Local signal field wakes — the field is centered (not pointer-driven,
+      // this is a discrete focus event) since there's no meaningful pointer
+      // position for a keyboard-focused field.
+      (parent as HTMLElement).style.setProperty('--signal-x', '50%');
+      (parent as HTMLElement).style.setProperty('--signal-y', '100%');
+      parent.classList.add('is-active');
     }
   };
 
@@ -63,6 +69,7 @@ export default function SubmitMixClient({ genres, cities }: Props) {
     if (parent) {
       gsap.to(parent.querySelector('.focus-line'), { scaleX: 0, duration: 0.4, ease: 'power2.out' });
       gsap.to(parent.querySelector('.helper-text'), { opacity: 0, y: -5, duration: 0.3 });
+      parent.classList.remove('is-active');
     }
   };
 
@@ -132,7 +139,7 @@ export default function SubmitMixClient({ genres, cities }: Props) {
             </div>
           )}
 
-          <div className="input-row reveal-row relative flex flex-col">
+          <div className="input-row signal-field reveal-row relative flex flex-col">
             <label className="font-mono text-[10px] tracking-widest uppercase text-brand-muted mb-4">
               01 / WHO ARE YOU?
             </label>
@@ -150,7 +157,7 @@ export default function SubmitMixClient({ genres, cities }: Props) {
             <span className="helper-text font-mono text-[10px] tracking-widest uppercase text-brand-purple mt-2 opacity-0 -translate-y-2 absolute -bottom-6 left-0">REQUIRED</span>
           </div>
 
-          <div className="input-row reveal-row relative flex flex-col">
+          <div className="input-row signal-field reveal-row relative flex flex-col">
             <label className="font-mono text-[10px] tracking-widest uppercase text-brand-muted mb-4">
               02 / HOW DO WE REACH YOU?
             </label>
@@ -168,7 +175,7 @@ export default function SubmitMixClient({ genres, cities }: Props) {
             <span className="helper-text font-mono text-[10px] tracking-widest uppercase text-brand-purple mt-2 opacity-0 -translate-y-2 absolute -bottom-6 left-0">REQUIRED</span>
           </div>
 
-          <div className="input-row reveal-row relative flex flex-col">
+          <div className="input-row signal-field reveal-row relative flex flex-col">
             <label className="font-mono text-[10px] tracking-widest uppercase text-brand-muted mb-4">
               03 / ALIAS (OPTIONAL)
             </label>
@@ -184,7 +191,7 @@ export default function SubmitMixClient({ genres, cities }: Props) {
             <div className="focus-line absolute bottom-0 left-0 h-[2px] w-full bg-brand-purple scale-x-0 origin-left z-10" />
           </div>
 
-          <div className="input-row reveal-row relative flex flex-col">
+          <div className="input-row signal-field reveal-row relative flex flex-col">
             <label className="font-mono text-[10px] tracking-widest uppercase text-brand-muted mb-4">
               04 / WHERE ARE YOU FROM?
             </label>
@@ -207,7 +214,7 @@ export default function SubmitMixClient({ genres, cities }: Props) {
           </div>
 
           {formData.city === 'OTHER' && (
-            <div className="input-row reveal-row relative flex flex-col -mt-8">
+            <div className="input-row signal-field reveal-row relative flex flex-col -mt-8">
               <input 
                 required
                 type="text"
@@ -221,7 +228,7 @@ export default function SubmitMixClient({ genres, cities }: Props) {
             </div>
           )}
 
-          <div className="input-row reveal-row relative flex flex-col">
+          <div className="input-row signal-field reveal-row relative flex flex-col">
             <label className="font-mono text-[10px] tracking-widest uppercase text-brand-muted mb-4">
               05 / SEND THE MIX
             </label>
@@ -265,7 +272,7 @@ export default function SubmitMixClient({ genres, cities }: Props) {
 
           {/* Socials / Optional */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-16 md:gap-8">
-            <div className="input-row reveal-row relative flex flex-col">
+            <div className="input-row signal-field reveal-row relative flex flex-col">
               <label className="font-mono text-[10px] tracking-widest uppercase text-brand-muted mb-4">
                 INSTAGRAM (OPTIONAL)
               </label>
@@ -281,7 +288,7 @@ export default function SubmitMixClient({ genres, cities }: Props) {
               <div className="focus-line absolute bottom-0 left-0 h-[2px] w-full bg-brand-purple scale-x-0 origin-left z-10" />
             </div>
             
-            <div className="input-row reveal-row relative flex flex-col">
+            <div className="input-row signal-field reveal-row relative flex flex-col">
               <label className="font-mono text-[10px] tracking-widest uppercase text-brand-muted mb-4">
                 SOUNDCLOUD (OPTIONAL)
               </label>

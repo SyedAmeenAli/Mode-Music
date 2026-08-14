@@ -5,6 +5,7 @@ import { Product } from '../../types/commerce';
 import { formatPrice } from '../../lib/commerce/pricing';
 import { cn } from '../navigation/CustomCursor';
 import { useState } from 'react';
+import SignalField from '../motion/SignalField';
 
 interface ProductCardProps {
   product: Product;
@@ -48,8 +49,12 @@ export default function ProductCard({ product, variant = 'portrait', className, 
         transition: 'transform 0.1s ease-out'
       }}
     >
-      <div className={cn("relative w-full overflow-hidden bg-[#111] group-hover:shadow-[8px_8px_0px_0px_#591398] group-hover:-translate-x-1 group-hover:-translate-y-1 transition-all duration-300", aspectClass)}>
-        
+      <SignalField
+        as="div"
+        strength={0.6}
+        className={cn("relative w-full overflow-hidden bg-[#111] group-hover:shadow-[8px_8px_0px_0px_#591398] group-hover:-translate-x-1 group-hover:-translate-y-1 transition-all duration-300", aspectClass)}
+      >
+
         {/* Main Media */}
         <div 
           className="absolute inset-0 bg-cover bg-center filter transition-all duration-700 ease-out z-10 group-hover:scale-105"
@@ -64,7 +69,7 @@ export default function ProductCard({ product, variant = 'portrait', className, 
         <div className="absolute bottom-4 left-4 font-mono text-[10px] tracking-widest text-[#F4F3EF] uppercase bg-black/40 px-2 py-1 backdrop-blur-sm border border-white/10 opacity-0 group-hover:opacity-100 transition-opacity z-20">
           {product.id.replace('prod-', 'OBJ-')}
         </div>
-      </div>
+      </SignalField>
 
       <div className="flex flex-col gap-1 w-full">
         <div className="flex justify-between items-start gap-4">
