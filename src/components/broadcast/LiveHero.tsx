@@ -7,6 +7,7 @@ import Link from 'next/link';
 import PortalO from '../brand/PortalO';
 import BroadcastClock from './BroadcastClock';
 import { useBroadcast } from '../../context/BroadcastContext';
+import SignalField from '../motion/SignalField';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -95,9 +96,16 @@ export default function LiveHero() {
     });
   };
 
+  // Signal strength reflects broadcast state: LIVE runs hottest, OFFLINE is
+  // nearly monochrome, UPCOMING sits in between — state-reactive, no fake
+  // audio-visualization.
+  const signalStrength = broadcast?.status === 'live' ? 0.9 : broadcast?.status === 'upcoming' ? 0.35 : 0.15;
+
   return (
-    <section 
-      ref={containerRef} 
+    <SignalField
+      as="section"
+      strength={signalStrength}
+      ref={containerRef as React.Ref<HTMLElement>}
       className="relative w-full h-[100svh] bg-[#020202] overflow-hidden flex items-center justify-center"
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
@@ -181,6 +189,6 @@ export default function LiveHero() {
           </div>
         </div>
       </div>
-    </section>
+    </SignalField>
   );
 }

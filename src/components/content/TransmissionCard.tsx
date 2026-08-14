@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { cn } from '../navigation/CustomCursor';
 import PortalO from '../brand/PortalO';
+import SignalField from '../motion/SignalField';
 
 interface TransmissionCardProps {
   id: string;
@@ -28,7 +29,9 @@ export default function TransmissionCard({
   const [isHovered, setIsHovered] = useState(false);
 
   return (
-    <div 
+    <SignalField
+      as="div"
+      strength={0.6}
       className={cn("relative overflow-hidden cursor-pointer group bg-transparent", className, aspectRatio)}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
@@ -127,6 +130,12 @@ export default function TransmissionCard({
         <span>{id}</span>
         <span className="opacity-50">{artist}</span>
       </div>
-    </div>
+
+      {/* Signal border — purple light enters on hover */}
+      <div className={cn(
+        "absolute inset-0 z-30 pointer-events-none border transition-colors duration-500",
+        isHovered ? "border-brand-purple/50" : "border-transparent"
+      )} />
+    </SignalField>
   );
 }

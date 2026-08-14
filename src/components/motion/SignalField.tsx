@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import { cn } from '@/lib/utils';
 
-interface SignalFieldProps {
+interface SignalFieldProps extends React.HTMLAttributes<HTMLDivElement> {
   children?: React.ReactNode;
   className?: string;
   /** Peak opacity of the field once active. 0-1. */
@@ -22,8 +22,12 @@ interface SignalFieldProps {
  * prefers-reduced-motion (handled in CSS — the field sits at a fixed low
  * opacity there instead of tracking).
  */
-export default function SignalField({ children, className, strength = 1, as = 'div' }: SignalFieldProps) {
-  const ref = useRef<HTMLDivElement>(null);
+const SignalField = forwardRef<HTMLElement, SignalFieldProps>(function SignalField(
+  { children, className, strength = 1, as = 'div', ...rest },
+  forwardedRef
+) {
+  const ref = useRef<HTMLElement>(null);
+  useImperativeHandle(forwardedRef, () => ref.current as HTMLElement);
 
   useEffect(() => {
     const el = ref.current;
@@ -56,10 +60,12 @@ export default function SignalField({ children, className, strength = 1, as = 'd
     };
   }, [strength]);
 
-  const Comp = as;
+  const Comp = as as React.ElementType;
   return (
-    <Comp ref={ref as never} className={cn('signal-field', className)}>
+    <Comp ref={ref} className={cn('signal-field', className)} {...rest}>
       {children}
     </Comp>
   );
-}
+});
+
+export default SignalField;

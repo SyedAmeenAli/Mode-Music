@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import SignalField from '../motion/SignalField';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -13,6 +14,7 @@ export default function BrandStatement() {
   const line2Ref = useRef<HTMLHeadingElement>(null);
   const line3Ref = useRef<HTMLHeadingElement>(null);
   const portalRef = useRef<HTMLDivElement>(null);
+  const signalRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!containerRef.current || !portalRef.current || !textContainerRef.current) return;
@@ -40,7 +42,13 @@ export default function BrandStatement() {
         .to(line2Ref.current, { x: 0, opacity: 1, duration: 1, ease: 'power2.out' }, 0)
         .to(line3Ref.current, { scale: 1, opacity: 1, y: 0, duration: 1, ease: 'power2.out' }, 0.2);
 
-      // Step 2: Scroll through the O
+      // Step 2: Scroll through the O — purple signal builds as MIX. detonates
+      if (signalRef.current) {
+        signalRef.current.classList.add('is-active');
+        gsap.set(signalRef.current, { '--signal-strength': 0, '--signal-x': '50%', '--signal-y': '55%' });
+        tl.to(signalRef.current, { '--signal-strength': 1, duration: 1.5, ease: 'power3.in' }, 1.5);
+      }
+
       tl.to(portalRef.current, {
         scale: 50,
         opacity: 1,
@@ -61,7 +69,10 @@ export default function BrandStatement() {
 
   return (
     <section ref={containerRef} className="relative w-full h-screen bg-[#050505] overflow-hidden flex items-center justify-center">
-      
+
+      {/* Scroll-driven signal field — purple energy builds as the O detonates through MIX. */}
+      <div ref={signalRef} className="signal-field absolute inset-0 pointer-events-none z-10" />
+
       {/* Background massive O */}
       <div 
         ref={portalRef}
