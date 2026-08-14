@@ -7,13 +7,15 @@ import ArchiveToolbar from '@/components/archive/ArchiveToolbar';
 import ArchiveGrid from '@/components/archive/ArchiveGrid';
 import ArchiveIndex from '@/components/archive/ArchiveIndex';
 import { Suspense } from 'react';
-import { BroadcastSet } from '@/types/broadcast';
+import { BroadcastSet, Artist, City } from '@/types/broadcast';
 
 interface Props {
   allSets: BroadcastSet[];
+  artists: Artist[];
+  cities: City[];
 }
 
-function SetsArchiveContent({ allSets }: Props) {
+function SetsArchiveContent({ allSets, artists, cities }: Props) {
   const searchParams = useSearchParams();
   const [introFinished, setIntroFinished] = useState(false);
   const [viewMode, setViewMode] = useState<'visual' | 'index'>('visual');
@@ -67,7 +69,7 @@ function SetsArchiveContent({ allSets }: Props) {
         {viewMode === 'visual' ? (
           <ArchiveGrid sets={filteredSets} />
         ) : (
-          <ArchiveIndex sets={filteredSets} />
+          <ArchiveIndex sets={filteredSets} artists={artists} cities={cities} />
         )}
       </div>
 
@@ -75,10 +77,10 @@ function SetsArchiveContent({ allSets }: Props) {
   );
 }
 
-export default function SetsClient({ allSets }: Props) {
+export default function SetsClient({ allSets, artists, cities }: Props) {
   return (
     <Suspense fallback={<div className="w-full min-h-screen bg-[#050505]" />}>
-      <SetsArchiveContent allSets={allSets} />
+      <SetsArchiveContent allSets={allSets} artists={artists} cities={cities} />
     </Suspense>
   );
 }

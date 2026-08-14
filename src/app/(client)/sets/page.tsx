@@ -1,4 +1,4 @@
-import { getSets } from '@/services/content';
+import { getSets, getArtists, getCities } from '@/services/content';
 import SetsClient from './SetsClient';
 
 export const metadata = {
@@ -7,7 +7,7 @@ export const metadata = {
 };
 
 export default async function SetsPage() {
-  const sets = await getSets();
+  const [sets, artists, cities] = await Promise.all([getSets(), getArtists(), getCities()]);
 
-  return <SetsClient allSets={sets} />;
+  return <SetsClient allSets={sets} artists={artists} cities={cities} />;
 }
