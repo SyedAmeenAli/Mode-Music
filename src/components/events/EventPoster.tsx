@@ -1,5 +1,5 @@
 import { Event } from '../../types/events';
-import { cn } from '../navigation/CustomCursor';
+import { cn } from '../../lib/utils';
 import { getCity } from '../../services/content';
 
 interface EventPosterProps {

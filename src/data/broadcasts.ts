@@ -14,7 +14,7 @@ export const mockBroadcasts: Record<string, Broadcast> = {
     genres: ["house", "breaks"],
     date: "13.08.26",
     startTime: "23:00 IST",
-    youtubeVideoId: process.env.NEXT_PUBLIC_DEFAULT_YOUTUBE_LIVE_ID || "494252666", // Using vimeo fallback for placeholder since we can't depend on actual YT live stream being up. Wait, prompt requested YT integration. We'll use a standard YT video ID.
+    youtubeVideoId: process.env.NEXT_PUBLIC_DEFAULT_YOUTUBE_LIVE_ID || "jNQXAC9IVRw", // placeholder: a real, always-public YouTube video id (was a Vimeo id by mistake, crashed the player)
     poster: "https://images.unsplash.com/photo-1598387993441-a364f854c3e1?q=80&w=2076&auto=format&fit=crop",
     description: "A live window into India's underground sound. No stage. No instruments. Just the mix.",
     tracklist: [
@@ -73,7 +73,7 @@ export const getCurrentBroadcast = async (): Promise<Broadcast> => {
       genres: now.genreIds,
       date: formatScheduleDateCompact(now.startAt),
       startTime: formatScheduleTimeWithZone(now.startAt),
-      youtubeVideoId: now.youtubeVideoId || process.env.NEXT_PUBLIC_DEFAULT_YOUTUBE_LIVE_ID || "494252666",
+      youtubeVideoId: now.youtubeVideoId || process.env.NEXT_PUBLIC_DEFAULT_YOUTUBE_LIVE_ID || "jNQXAC9IVRw",
       poster: now.poster || "https://images.unsplash.com/photo-1598387993441-a364f854c3e1?q=80&w=2076&auto=format&fit=crop",
       description: "A live window into India's underground sound. No stage. No instruments. Just the mix.",
       nextBroadcast: next ? {

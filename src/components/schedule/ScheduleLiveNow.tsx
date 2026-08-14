@@ -3,7 +3,7 @@ import { getArtist } from '../../services/content';
 import { getCity } from '../../services/content';
 import { formatScheduleTimeWithZone } from '../../lib/schedule';
 import Link from 'next/link';
-import { cn } from '../navigation/CustomCursor';
+import { cn } from '../../lib/utils';
 
 export default async function ScheduleLiveNow({ entry }: { entry: ScheduleEntry }) {
   const primaryArtist = entry.artistIds[0] ? await getArtist(entry.artistIds[0]) : null;

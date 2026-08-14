@@ -7,22 +7,39 @@ import { cn } from '../navigation/CustomCursor';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const archiveItems = Array.from({ length: 24 }).map((_, i) => ({
-  id: `SET ${(i + 1).toString().padStart(3, '0')}`,
-  img: `https://images.unsplash.com/photo-${[
-    '1571266028243-3716f02d2d2e',
-    '1514525253161-7a46d19cd819',
-    '1621252179027-94459d278660',
-    '1559336197-dd81e5b881b5',
-    '1470229722913-7c092bce856b',
-    '1598387993441-a364f854c3e1'
-  ][i % 6]}?q=80&w=800&auto=format&fit=crop`,
-  size: Math.random() > 0.8 ? 'large' : Math.random() > 0.5 ? 'medium' : 'small',
-  x: Math.random() * 80 - 40, // -40% to 40%
-  y: Math.random() * 80 - 40, // -40% to 40%
-  rotation: (Math.random() - 0.5) * 6, // Slight rotation -3 to 3 deg
-  depth: Math.random() * 2 // Parallax depth multiplier
-}));
+// Seeded PRNG so layout is chaotic-looking but IDENTICAL between server and
+// client render. This module runs once on the server (process lifetime, not
+// per-request) and separately in the browser — using Math.random() here
+// meant every request diverged from the client, causing a permanent
+// hydration mismatch on this section.
+function seededRandom(seed: number) {
+  let s = seed;
+  return () => {
+    s = (s * 9301 + 49297) % 233280;
+    return s / 233280;
+  };
+}
+
+const archiveItems = Array.from({ length: 24 }).map((_, i) => {
+  const rand = seededRandom(i * 7919 + 1);
+  const sizeRoll = rand();
+  return {
+    id: `SET ${(i + 1).toString().padStart(3, '0')}`,
+    img: `https://images.unsplash.com/photo-${[
+      '1571266028243-3716f02d2d2e',
+      '1514525253161-7a46d19cd819',
+      '1621252179027-94459d278660',
+      '1559336197-dd81e5b881b5',
+      '1470229722913-7c092bce856b',
+      '1598387993441-a364f854c3e1'
+    ][i % 6]}?q=80&w=800&auto=format&fit=crop`,
+    size: sizeRoll > 0.8 ? 'large' : sizeRoll > 0.5 ? 'medium' : 'small',
+    x: rand() * 80 - 40, // -40% to 40%
+    y: rand() * 80 - 40, // -40% to 40%
+    rotation: (rand() - 0.5) * 6, // Slight rotation -3 to 3 deg
+    depth: rand() * 2 // Parallax depth multiplier
+  };
+});
 
 export default function ArchiveRabbitHole() {
   const containerRef = useRef<HTMLDivElement>(null);

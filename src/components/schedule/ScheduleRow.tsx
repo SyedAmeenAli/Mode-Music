@@ -4,7 +4,7 @@ import { getCity } from '../../services/content';
 import { getGenre } from '../../services/content';
 import { formatScheduleTime, getScheduleStatus, getDurationString, getStatusLabel } from '../../lib/schedule';
 import Link from 'next/link';
-import { cn } from '../navigation/CustomCursor';
+import { cn } from '../../lib/utils';
 import ReminderButton from './ReminderButton';
 import AddToCalendar from './AddToCalendar';
 

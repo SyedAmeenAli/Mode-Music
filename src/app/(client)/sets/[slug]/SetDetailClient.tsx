@@ -58,7 +58,7 @@ export default function SetDetailClient({ set, nextSet, allSets, artists, cities
         )}
       >
         <div className="absolute inset-0 z-0">
-          <BroadcastPlayer videoId={set.youtubeVideoId || "494252666"} poster={set.poster} />
+          <BroadcastPlayer videoId={set.youtubeVideoId || 'jNQXAC9IVRw'} poster={set.poster} />
         </div>
 
         {/* Title Overlay that fades out when playing and idle */}

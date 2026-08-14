@@ -29,17 +29,22 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
 
   const handleAdd = () => {
     if (!selectedVariantId || product.status !== 'available') return;
-    
+
     setIsAdding(true);
-    
-    // Scan animation on the button
-    gsap.fromTo('.add-scan', 
+
+    // Cart mutation happens immediately — the scan sweep below is purely
+    // cosmetic feedback. It used to gate addItem() behind the tween's
+    // onComplete, so a backgrounded/throttled tab (alt-tab, minimized) meant
+    // the tween never fired, the item never got added, and the button stayed
+    // stuck disabled on "ADDED." forever.
+    addItem(product.id, selectedVariantId, 1);
+
+    gsap.fromTo('.add-scan',
       { scaleX: 0, opacity: 1, transformOrigin: 'left' },
-      { scaleX: 1, opacity: 0, duration: 0.6, ease: 'power2.out', onComplete: () => {
-        addItem(product.id, selectedVariantId, 1);
-        setIsAdding(false);
-      }}
+      { scaleX: 1, opacity: 0, duration: 0.6, ease: 'power2.out' }
     );
+
+    setTimeout(() => setIsAdding(false), 600);
   };
 
   const isAvailable = product.status === 'available';

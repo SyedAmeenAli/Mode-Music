@@ -26,13 +26,18 @@ export default function BroadcastPlayer({ videoId, poster }: BroadcastPlayerProp
   const [isReady, setIsReady] = useState(false);
   const [isBuffering, setIsBuffering] = useState(false);
   const [apiLoaded, setApiLoaded] = useState(false);
+  const [playerError, setPlayerError] = useState(false);
 
-  // Validation helper
+  // Validation helper. YouTube video IDs are always exactly 11 characters of
+  // [A-Za-z0-9_-]. A bare truthy-string check let through values that were
+  // never real YouTube IDs (e.g. a Vimeo ID reused by mistake in fixture
+  // data), which YouTube's own player then throws "Invalid video id" for —
+  // uncaught, outside React's error boundary, blanking the whole page.
   const isValidVideoId = (id: string) => {
-    return id && typeof id === 'string' && id.trim().length > 0 && id !== 'undefined' && id !== 'null';
+    return typeof id === 'string' && /^[A-Za-z0-9_-]{11}$/.test(id.trim());
   };
 
-  const hasValidVideo = isValidVideoId(videoId);
+  const hasValidVideo = isValidVideoId(videoId) && !playerError;
 
   // 1. Load YouTube Iframe API
   useEffect(() => {
@@ -95,6 +100,14 @@ export default function BroadcastPlayer({ videoId, poster }: BroadcastPlayerProp
             } else if (event.data === window.YT.PlayerState.ENDED) {
               setIsPlaying(false);
             }
+          },
+          onError: () => {
+            // YouTube reports playback errors (bad/removed/private video)
+            // async via this callback rather than a catchable throw. Without
+            // a handler here the player silently stalls; show the same
+            // fallback UI as a missing video instead.
+            setPlayerError(true);
+            setIsBuffering(false);
           }
         }
       });

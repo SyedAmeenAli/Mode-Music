@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import EventPoster from '@/components/events/EventPoster';
 import { getCity } from '@/services/content';
 import Link from 'next/link';
-import { cn } from '@/components/navigation/CustomCursor';
+import { cn } from '@/lib/utils';
 import { getArtist } from '@/services/content';
 
 export default async function EventDetailPage({ params }: { params: Promise<{ slug: string }> }) {

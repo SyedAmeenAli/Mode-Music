@@ -23,6 +23,18 @@ const genres = [
   { name: 'ELECTRO', effect: 'zap' }
 ];
 
+// Deterministic per-genre "set count" so server and client render the same
+// value. Math.random() here was causing a hydration mismatch (server vs
+// client output diverged), which forced React to discard and re-render the
+// entire GenreUniverse subtree on every homepage load.
+function stableSetCount(name: string) {
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) {
+    hash = (hash * 31 + name.charCodeAt(i)) | 0;
+  }
+  return (Math.abs(hash) % 90) + 10;
+}
+
 export default function GenreUniverse() {
   const containerRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -121,7 +133,7 @@ export default function GenreUniverse() {
               "absolute top-1/2 -translate-y-1/2 right-12 md:right-32 font-mono text-[10px] tracking-widest text-brand-purple uppercase transition-all duration-500",
               hoveredGenre === genre.name ? 'opacity-100 -translate-x-4' : 'opacity-0 translate-x-0'
             )}>
-              {Math.floor(Math.random() * 90) + 10} SETS
+              {stableSetCount(genre.name)} SETS
             </div>
           </div>
         ))}

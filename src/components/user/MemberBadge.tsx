@@ -1,5 +1,5 @@
 import { MembershipTier } from '../../types/membership';
-import { cn } from '../navigation/CustomCursor';
+import { cn } from '../../lib/utils';
 
 export default function MemberBadge({ tier, className }: { tier: MembershipTier, className?: string }) {
   if (tier === 'guest') return null;

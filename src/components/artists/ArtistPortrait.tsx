@@ -1,5 +1,5 @@
 import { Artist } from '../../types/broadcast';
-import { cn } from '../navigation/CustomCursor';
+import { cn } from '../../lib/utils';
 
 interface ArtistPortraitProps {
   artist: Artist;

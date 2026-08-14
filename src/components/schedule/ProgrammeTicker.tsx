@@ -1,7 +1,7 @@
 import { ScheduleEntry } from '../../types/broadcast';
 import { getCity } from '../../services/content';
 import { formatScheduleTimeWithZone, getScheduleStatus } from '../../lib/schedule';
-import { cn } from '../navigation/CustomCursor';
+import { cn } from '../../lib/utils';
 
 interface ProgrammeTickerProps {
   entries: ScheduleEntry[];

@@ -2,12 +2,12 @@
 
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
-import { clsx } from 'clsx';
-import { twMerge } from 'tailwind-merge';
 
-export function cn(...inputs: (string | undefined | null | false)[]) {
-  return twMerge(clsx(inputs));
-}
+// Re-exported for backward compatibility — canonical home is lib/utils.ts
+// (a plain module, not 'use client'), since Server Components cannot invoke
+// functions exported from a client module directly.
+import { cn } from '../../lib/utils';
+export { cn };
 
 export default function CustomCursor() {
   const cursorRef = useRef<HTMLDivElement>(null);
