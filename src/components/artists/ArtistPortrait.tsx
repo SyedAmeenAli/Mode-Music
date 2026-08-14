@@ -21,13 +21,20 @@ export default function ArtistPortrait({ artist, className, isHovered = true }: 
   return (
     <div className={cn("relative overflow-hidden bg-[#050505] w-full h-full", className)}>
       {artist.portrait ? (
-        <div 
+        <div
           className={cn(
             "absolute inset-0 bg-cover bg-center transition-all duration-700 ease-out",
             isHovered ? "scale-105 filter-none" : "scale-100 grayscale brightness-75"
           )}
           style={{ backgroundImage: `url(${artist.portrait})` }}
-        />
+        >
+          {/* Spectral edge — the portrait "enters the broadcast signal" on hover */}
+          <div className={cn(
+            "absolute inset-0 pointer-events-none transition-opacity duration-700 mix-blend-screen",
+            "bg-gradient-to-t from-brand-purple/30 via-transparent to-white/10",
+            isHovered ? "opacity-100" : "opacity-0"
+          )} />
+        </div>
       ) : (
         <div className={cn("absolute inset-0 transition-transform duration-700", fallbackPatterns[fallbackIndex], isHovered ? "scale-105" : "scale-100")}>
           {/* Halftone / noise pattern overlay */}

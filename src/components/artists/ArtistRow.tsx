@@ -16,7 +16,7 @@ export default function ArtistRow({ artist, index, isActive, onHover }: ArtistRo
   return (
     <Link 
       href={`/artists/${artist.slug}`}
-      className="group relative flex flex-col md:flex-row md:items-end justify-between py-6 md:py-8 border-b border-white/10 w-full"
+      className="frequency-line group relative flex flex-col md:flex-row md:items-end justify-between py-6 md:py-8 border-b border-white/10 w-full"
       onMouseEnter={() => onHover(artist)}
       onMouseLeave={() => onHover(null)}
       data-cursor="ENTER"

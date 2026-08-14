@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { cn } from '../navigation/CustomCursor';
+import SignalField from '../motion/SignalField';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -74,8 +75,10 @@ export default function GenreUniverse() {
   }, []);
 
   return (
-    <section 
-      ref={containerRef} 
+    <SignalField
+      as="section"
+      ref={containerRef as React.Ref<HTMLElement>}
+      strength={hoveredGenre ? 0.9 : 0.3}
       className={cn(
         "relative w-full h-[100svh] bg-[#020202] flex flex-col justify-center overflow-hidden transition-all duration-[1.2s] ease-[cubic-bezier(0.19,1,0.22,1)]",
         hoveredGenre === 'TECHNO' ? 'scanlines opacity-90' : '',
@@ -138,6 +141,6 @@ export default function GenreUniverse() {
           </div>
         ))}
       </div>
-    </section>
+    </SignalField>
   );
 }

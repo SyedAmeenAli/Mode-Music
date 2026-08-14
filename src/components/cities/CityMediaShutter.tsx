@@ -45,6 +45,12 @@ export default function CityMediaShutter({ cities, activeCityId }: CityMediaShut
             
             {/* Grain overlay */}
             <div className="absolute inset-0 opacity-20 bg-grain mix-blend-overlay" />
+
+            {/* Purple exposure edge — flashes as the shutter opens */}
+            <div className={cn(
+              "absolute inset-0 bg-brand-purple mix-blend-screen pointer-events-none transition-opacity duration-500",
+              isActive ? "opacity-0 delay-500" : "opacity-40"
+            )} />
           </div>
         );
       })}
