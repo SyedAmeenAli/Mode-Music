@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { cn } from '../navigation/CustomCursor';
 import PortalO from '../brand/PortalO';
+import StickerTakeover from '../brand/StickerTakeover';
 
 export default function SignalSignup() {
   const [isFocused, setIsFocused] = useState(false);
@@ -19,7 +20,10 @@ export default function SignalSignup() {
   };
 
   return (
-    <section className="w-full bg-background text-foreground py-32 md:py-48 px-6 md:px-12 flex flex-col items-center justify-center border-t border-brand-border overflow-hidden">
+    <section className="relative w-full bg-background text-foreground py-32 md:py-48 px-6 md:px-12 flex flex-col items-center justify-center border-t border-brand-border overflow-hidden">
+      {/* Signature sticker takeover — plays once as this section enters view */}
+      <StickerTakeover />
+
       <div className="max-w-4xl w-full text-center relative z-10">
         <h2 className="font-display font-bold text-[clamp(3rem,8vw,10rem)] tracking-tighter uppercase leading-[0.8] mb-6">
           GET THE SIGNAL.
