@@ -4,6 +4,7 @@ import { BroadcastSet } from '../../types/broadcast';
 import Link from 'next/link';
 import { useState } from 'react';
 import { cn } from '../navigation/CustomCursor';
+import SignalField from '../motion/SignalField';
 
 interface ArchiveIndexProps {
   sets: BroadcastSet[];
@@ -49,7 +50,7 @@ export default function ArchiveIndex({ sets }: ArchiveIndexProps) {
           <Link 
             key={set.id}
             href={`/sets/${set.slug}`}
-            className="group flex flex-col md:flex-row md:items-center py-6 border-b border-white/5 hover:border-brand-purple/50 transition-colors"
+            className="frequency-line group flex flex-col md:flex-row md:items-center py-6 border-b border-white/5 hover:border-brand-purple/50 transition-colors"
             onMouseEnter={() => setHoveredSet(set)}
             onMouseLeave={() => setHoveredSet(null)}
             data-cursor="OPEN"
@@ -105,8 +106,15 @@ export default function ArchiveIndex({ sets }: ArchiveIndexProps) {
 
       {/* Right: Hover Preview Pane (Desktop Only) */}
       <div className="hidden md:block md:w-2/5 lg:w-1/3 pl-12 lg:pl-24 sticky top-32 h-[600px]">
-        {/* Preview Container */}
-        <div className="w-full h-full relative overflow-hidden bg-[#050505] border border-white/5">
+        {/* Preview Container — reactive signal field, intensity rises when a row is hovered */}
+        <SignalField
+          as="div"
+          strength={hoveredSet ? 0.8 : 0.15}
+          className={cn(
+            "w-full h-full relative overflow-hidden bg-[#050505] border border-white/5",
+            hoveredSet && "is-active"
+          )}
+        >
           {sets.map(set => (
             <div 
               key={set.id}
@@ -136,9 +144,9 @@ export default function ArchiveIndex({ sets }: ArchiveIndexProps) {
               HOVER TO PREVIEW
             </span>
           </div>
-        </div>
+        </SignalField>
       </div>
-      
+
     </div>
   );
 }

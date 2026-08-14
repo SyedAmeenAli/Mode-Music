@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
+import SignalField from '../motion/SignalField';
 
 export default function ArchiveIntro({ onComplete }: { onComplete: () => void }) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -43,20 +44,31 @@ export default function ArchiveIntro({ onComplete }: { onComplete: () => void })
   }, [onComplete]);
 
   return (
-    <div ref={containerRef} className="fixed inset-0 z-50 bg-[#050505] flex flex-col items-center justify-center overflow-hidden">
-      <div className="absolute top-12 left-1/2 -translate-x-1/2 font-mono text-[10px] tracking-widest text-brand-muted uppercase">
-        ARCHIVE / INDIA
-      </div>
+    <SignalField
+      as="div"
+      strength={0.6}
+      className="fixed inset-0 z-50 bg-[#050505] flex flex-col items-center justify-center overflow-hidden"
+    >
+      <div ref={containerRef} className="relative w-full h-full flex flex-col items-center justify-center">
+        {/* Ghost typography — oversized, near-invisible depth layer */}
+        <div className="ghost-type font-display font-bold text-[clamp(8rem,28vw,40rem)] tracking-tighter uppercase leading-none">
+          TIME
+        </div>
 
-      <div className="flex flex-col items-center justify-center font-display font-bold text-[clamp(4rem,15vw,20rem)] tracking-tighter uppercase leading-[0.8] text-foreground">
-        <div ref={loseRef}>LOSE</div>
-        <div ref={trackRef}>TRACK</div>
-        <div ref={ofTimeRef} className="text-brand-purple">OF TIME.</div>
-      </div>
+        <div className="absolute top-12 left-1/2 -translate-x-1/2 font-mono text-[10px] tracking-widest text-brand-muted uppercase">
+          ARCHIVE / INDIA
+        </div>
 
-      <div className="absolute bottom-12 font-mono text-[10px] md:text-xs tracking-widest text-brand-muted uppercase text-center max-w-sm px-6">
-        RECORDED TRANSMISSIONS FROM ACROSS INDIA.
+        <div className="relative z-10 flex flex-col items-center justify-center font-display font-bold text-[clamp(4rem,15vw,20rem)] tracking-tighter uppercase leading-[0.8] text-foreground">
+          <div ref={loseRef}>LOSE</div>
+          <div ref={trackRef}>TRACK</div>
+          <div ref={ofTimeRef} className="text-brand-purple">OF TIME.</div>
+        </div>
+
+        <div className="absolute bottom-12 font-mono text-[10px] md:text-xs tracking-widest text-brand-muted uppercase text-center max-w-sm px-6">
+          RECORDED TRANSMISSIONS FROM ACROSS INDIA.
+        </div>
       </div>
-    </div>
+    </SignalField>
   );
 }

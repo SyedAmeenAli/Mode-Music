@@ -3,11 +3,23 @@
 :root {
   --background: #050505;
   --foreground: #F4F3EF;
-  
+
   --purple: #7A35FF;
   --purple-glow: #A66BFF;
   --muted: #8B8B8B;
   --border: rgba(255, 255, 255, 0.18);
+
+  /* Signal system — reactive visual language tokens. Purple is never a
+     static brand color here, it's energy that emerges on interaction. */
+  --signal-black: #050505;
+  --signal-white: #F4F3EF;
+  --signal-purple: #7A35FF;
+  --signal-purple-soft: #A66BFF;
+  --signal-purple-deep: #2C0F66;
+  /* Per-instance, set inline by SignalField: pointer position + intensity */
+  --signal-x: 50%;
+  --signal-y: 50%;
+  --signal-strength: 0;
 }
 
 @theme {
@@ -32,33 +44,12 @@ body {
 }
 
 /* Texture System */
+/* Film-grain overlay removed — distracting, animated noise layer (::before,
+   8s stepped keyframe) on `body` + 13 components was extra composited work
+   on every route. .bg-grain is now a no-op so existing className usages
+   across the codebase don't need touching. */
 .bg-grain {
   position: relative;
-}
-.bg-grain::before {
-  content: "";
-  position: absolute;
-  inset: -100%;
-  width: 300%;
-  height: 300%;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-  opacity: 0.04;
-  pointer-events: none;
-  animation: grain 8s steps(10) infinite;
-  z-index: 50;
-}
-
-@keyframes grain {
-  0%, 100% { transform: translate(0, 0); }
-  10% { transform: translate(-5%, -10%); }
-  20% { transform: translate(-15%, 5%); }
-  30% { transform: translate(7%, -25%); }
-  40% { transform: translate(-5%, 25%); }
-  50% { transform: translate(-15%, 10%); }
-  60% { transform: translate(15%, 0%); }
-  70% { transform: translate(0%, 15%); }
-  80% { transform: translate(3%, 35%); }
-  90% { transform: translate(-10%, 10%); }
 }
 
 .scanlines::after {
@@ -89,6 +80,97 @@ html.lenis, html.lenis body {
 
 .lenis.lenis-smooth [data-lenis-prevent] {
   overscroll-behavior: contain;
+}
+
+/* ==================================================
+   Signal system — shared reactive visual primitives
+   ================================================== */
+
+/* SignalField: a purple energy field that reacts to pointer position.
+   At rest it's near-invisible (--signal-strength: 0); the .is-active class
+   (toggled on pointerenter/leave by the SignalField component, no React
+   state) fades it in. Position tracks the pointer via --signal-x/--signal-y
+   custom properties, written directly to the element's style by the
+   component — cheap, no layout, no per-frame React work. */
+.signal-field {
+  position: relative;
+  isolation: isolate;
+}
+.signal-field::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--signal-x) var(--signal-y),
+    color-mix(in srgb, var(--signal-purple) 55%, transparent) 0%,
+    color-mix(in srgb, var(--signal-purple-deep) 35%, transparent) 35%,
+    transparent 65%
+  );
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+.signal-field.is-active::before {
+  opacity: var(--signal-strength, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .signal-field::before {
+    opacity: 0.12;
+    transition: none;
+  }
+}
+
+/* Ghost typography: oversized, near-invisible duplicate type sitting behind
+   content for dimensional depth without adding color. */
+.ghost-type {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--signal-white);
+  opacity: 0.03;
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+}
+
+/* Frequency line: shared 1px purple scan motif used sparingly across
+   Schedule / Archive / Live / Artist metadata to unify pages. */
+.frequency-line {
+  position: relative;
+  overflow: hidden;
+}
+.frequency-line::after {
+  content: "";
+  position: absolute;
+  left: -20%;
+  top: 0;
+  width: 20%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--signal-purple-soft),
+    transparent
+  );
+  opacity: 0;
+  transform: translateX(0);
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+.group:hover .frequency-line::after,
+.frequency-line.is-active::after {
+  opacity: 0.8;
+  animation: frequency-sweep 0.7s ease forwards;
+}
+@keyframes frequency-sweep {
+  from { left: -20%; }
+  to { left: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .frequency-line::after { animation: none !important; transition: none; }
 }
 
 .lenis.lenis-stopped {

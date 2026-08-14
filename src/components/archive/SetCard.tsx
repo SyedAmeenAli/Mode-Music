@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { BroadcastSet } from '../../types/broadcast';
 import { cn } from '../navigation/CustomCursor';
 import SaveSetButton from '../user/SaveSetButton';
+import SignalField from '../motion/SignalField';
 
 interface SetCardProps {
   set: BroadcastSet;
@@ -63,7 +64,7 @@ export default function SetCard({
         transition: 'transform 0.1s ease-out'
       }}
     >
-      <div className={cn("relative w-full overflow-hidden bg-[#050505]", aspectClass)}>
+      <SignalField as="div" strength={0.7} className={cn("relative w-full overflow-hidden bg-[#050505]", aspectClass)}>
         
         {/* Hover Type: Trail Duplicates */}
         {hoverType === 'trail' && (
@@ -107,7 +108,10 @@ export default function SetCard({
         {hoverType === 'mask' && (
           <div className="absolute inset-0 bg-brand-purple z-20 scale-y-0 origin-bottom group-hover:scale-y-100 transition-transform duration-700 ease-[cubic-bezier(0.19,1,0.22,1)] mix-blend-multiply pointer-events-none" />
         )}
-      </div>
+
+        {/* Signal edge — purple spectral contamination on hover, cursor-reactive */}
+        <div className="absolute inset-0 z-20 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-300 border border-brand-purple/0 group-hover:border-brand-purple/40" />
+      </SignalField>
 
       {/* External Title & Metadata */}
       <div className="mt-4 flex flex-col gap-1">
