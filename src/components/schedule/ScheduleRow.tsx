@@ -28,9 +28,9 @@ export default async function ScheduleRow({ entry, isToday }: ScheduleRowProps) 
   const isCompleted = status === 'completed';
 
   return (
-    <div 
+    <div
       className={cn(
-        "group relative flex flex-col md:flex-row md:items-center py-6 md:py-8 border-b border-white/10 transition-colors duration-500 overflow-hidden",
+        "frequency-line group relative flex flex-col md:flex-row md:items-center py-6 md:py-8 border-b border-white/10 transition-colors duration-500 overflow-hidden",
         isLive ? "bg-brand-purple text-black md:px-6 -mx-6 md:-mx-6" : "hover:bg-white/5",
         isCompleted ? "opacity-40 hover:opacity-100" : ""
       )}

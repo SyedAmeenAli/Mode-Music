@@ -10,6 +10,7 @@ import BroadcastStatusView from '@/components/broadcast/BroadcastStatusView';
 import BroadcastInfoDrawer from '@/components/broadcast/BroadcastInfoDrawer';
 import { cn } from '@/components/navigation/CustomCursor';
 import { City, Genre } from '@/types/broadcast';
+import SignalField from '@/components/motion/SignalField';
 
 interface Props {
   cities: City[];
@@ -36,9 +37,13 @@ export default function LiveRoomClient({ cities, genres }: Props) {
 
   if (!broadcast) return null;
 
+  // Darkest, most immersive route — signal exists mainly around LIVE state
+  // and controls, not as a permanent wash. No fake audio-reactive visuals.
+  const signalStrength = broadcast.status === 'live' ? 0.5 : 0.1;
+
   return (
-    <div className="relative w-full h-[100dvh] bg-[#050505] text-foreground overflow-hidden">
-      
+    <SignalField as="div" strength={signalStrength} className="relative w-full h-[100dvh] bg-[#050505] text-foreground overflow-hidden">
+
       {/* 1. Main Player Background */}
       <div className={cn(
         "absolute inset-0 transition-transform duration-700 ease-[cubic-bezier(0.19,1,0.22,1)]",
@@ -73,6 +78,6 @@ export default function LiveRoomClient({ cities, genres }: Props) {
       {/* 3. Interactive Drawers */}
       <BroadcastInfoDrawer cities={cities} genres={genres} />
 
-    </div>
+    </SignalField>
   );
 }

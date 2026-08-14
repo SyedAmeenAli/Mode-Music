@@ -1,6 +1,7 @@
 import { Event } from '../../types/events';
 import { cn } from '../../lib/utils';
 import { getCity } from '../../services/content';
+import SignalField from '../motion/SignalField';
 
 interface EventPosterProps {
   event: Event;
@@ -11,14 +12,14 @@ export default async function EventPoster({ event, className }: EventPosterProps
   // If there's a real poster image, use it
   if (event.poster) {
     return (
-      <div className={cn("relative w-full aspect-[3/4] bg-[#111] overflow-hidden", className)}>
-        <div 
+      <SignalField as="div" strength={0.6} className={cn("relative w-full aspect-[3/4] bg-[#111] overflow-hidden", className)}>
+        <div
           className="absolute inset-0 bg-cover bg-center grayscale mix-blend-luminosity"
           style={{ backgroundImage: `url(${event.poster})` }}
         />
         <div className="absolute inset-0 bg-brand-purple/20 mix-blend-overlay" />
         <div className="absolute inset-0 bg-grain opacity-50 mix-blend-overlay pointer-events-none" />
-      </div>
+      </SignalField>
     );
   }
 
@@ -33,11 +34,15 @@ export default async function EventPoster({ event, className }: EventPosterProps
   const isDark = seed % 2 === 0;
 
   return (
-    <div className={cn(
-      "relative w-full aspect-[3/4] p-4 md:p-6 flex flex-col justify-between overflow-hidden border",
-      isDark ? "bg-[#111] text-white border-white/10" : "bg-[#E5E4DF] text-[#050505] border-black/10",
-      className
-    )}>
+    <SignalField
+      as="div"
+      strength={0.5}
+      className={cn(
+        "relative w-full aspect-[3/4] p-4 md:p-6 flex flex-col justify-between overflow-hidden border",
+        isDark ? "bg-[#111] text-white border-white/10" : "bg-[#E5E4DF] text-[#050505] border-black/10",
+        className
+      )}
+    >
       {/* Background elements */}
       <div className="absolute top-[-10%] right-[-10%] opacity-10 font-display font-bold text-[15vw] leading-none tracking-tighter mix-blend-overlay break-words w-[150%]">
         {event.title}
@@ -108,6 +113,6 @@ export default async function EventPoster({ event, className }: EventPosterProps
       </div>
 
       <div className="absolute inset-0 bg-grain opacity-40 mix-blend-overlay pointer-events-none" />
-    </div>
+    </SignalField>
   );
 }
