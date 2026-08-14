@@ -25,7 +25,7 @@ export default function AccountPage() {
           <span className="font-display font-bold text-6xl uppercase">
             {user.favouriteSetIds.length}
           </span>
-          <Link href="/account/favourites" className="font-mono text-xs tracking-widest uppercase text-brand-purple hover:text-white transition-colors">
+          <Link href="/account/favourites" className="frequency-line font-mono text-xs tracking-widest uppercase text-brand-purple hover:text-white transition-colors w-fit">
             VIEW ALL ↗
           </Link>
         </div>
@@ -38,7 +38,7 @@ export default function AccountPage() {
           <span className="font-display font-bold text-6xl uppercase">
             {user.collections.length}
           </span>
-          <Link href="/account/collections" className="font-mono text-xs tracking-widest uppercase text-brand-purple hover:text-white transition-colors">
+          <Link href="/account/collections" className="frequency-line font-mono text-xs tracking-widest uppercase text-brand-purple hover:text-white transition-colors w-fit">
             MANAGE ↗
           </Link>
         </div>

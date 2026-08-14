@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useAuth } from '@/lib/auth/AuthContext';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import SignalField from '@/components/motion/SignalField';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -27,12 +28,12 @@ export default function LoginPage() {
 
   return (
     <main className="min-h-screen bg-[#050505] text-white flex flex-col items-center justify-center relative overflow-hidden px-6 pt-32 pb-12">
-      {/* The O Motif Background */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[80vw] h-[80vw] md:w-[60vw] md:h-[60vw] max-w-[800px] max-h-[800px] border-[1px] border-white/5 rounded-full z-0 flex items-center justify-center">
+      {/* The O Motif Background — purple light shifts subtly with the pointer */}
+      <SignalField as="div" strength={0.4} className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[80vw] h-[80vw] md:w-[60vw] md:h-[60vw] max-w-[800px] max-h-[800px] border-[1px] border-white/5 rounded-full z-0 flex items-center justify-center">
         <div className="w-[80%] h-[80%] border-[1px] border-white/10 rounded-full flex items-center justify-center">
           <div className="w-[60%] h-[60%] border-[1px] border-brand-purple/20 rounded-full shadow-[0_0_100px_rgba(168,85,247,0.1)]" />
         </div>
-      </div>
+      </SignalField>
 
       <div className="relative z-10 flex flex-col items-center w-full max-w-md">
         <span className="font-mono text-[10px] tracking-widest text-brand-purple uppercase mb-8 block text-center">
